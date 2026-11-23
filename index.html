@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>챕터2 양자역학 — 인터랙티브 실증판 (멀티파일 판)</title>
+<script>document.documentElement.className = "js";</script>
+<style>
+:root { --navy:#0f2b52; --navy2:#1e3a5f; --ink:#1a2332; --paper:#f6f8fc; --amber-bg:#fff7e6; --amber-bd:#d97706; --green-bg:#f0fdf4; --green-bd:#15803d; --line:#dbe3ef; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif; line-height:1.7; font-size:15px; }
+.wrap { max-width:1000px; margin:0 auto; padding:26px 18px 80px; }
+header.hero { background:linear-gradient(135deg,#0f2b52 0%,#1e3a5f 60%,#2c5282 100%); color:#fff; border-radius:16px; padding:26px 26px; margin-bottom:20px; }
+header.hero h1 { margin:0 0 6px; font-size:23px; letter-spacing:-0.5px; }
+header.hero p.sub { margin:0; opacity:.88; font-size:13.5px; }
+.badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.badge { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); padding:3px 11px; border-radius:99px; font-size:12px; }
+section { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin:18px 0; box-shadow:0 1px 3px rgba(15,43,82,.05); }
+h2 { margin:0 0 4px; font-size:19px; color:var(--navy); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.slide-ref { font-size:12px; background:#eef2f9; color:#3b5b8c; border:1px solid #cdd9ec; padding:3px 10px; border-radius:99px; font-weight:600; white-space:nowrap; }
+.tri { display:inline-block; font-size:11.5px; font-weight:800; padding:2px 9px; border-radius:99px; vertical-align:2px; }
+.tri.red { background:#fde8e8; color:#b91c1c; border:1px solid #f5b6b6; }
+.tri.white { background:#eef1f5; color:#5b6b80; border:1px solid #d4dbe5; }
+.controls { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-end; margin:14px 0 6px; padding:12px 14px; background:#f4f6fb; border:1px solid var(--line); border-radius:12px; }
+.ctl { display:flex; flex-direction:column; gap:4px; }
+.ctl label { font-size:12px; font-weight:700; color:#3b5b8c; }
+.ctl label b.val { color:var(--navy); font-family:Georgia,serif; font-size:13.5px; }
+input[type=range] { width:170px; accent-color:#2c5282; }
+.btnrow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-left:auto; }
+button { font-family:inherit; font-size:13px; font-weight:700; border-radius:10px; border:1px solid #cdd9ec; background:#fff; color:var(--navy); padding:7px 14px; cursor:pointer; }
+button:hover { background:#eef2f9; }
+button.primary { background:var(--navy); color:#fff; border-color:var(--navy); }
+button.primary:hover { background:#2c5282; }
+canvas.sim { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:12px; background:#fbfdff; }
+.readouts { display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:10px; margin-top:14px; }
+.ro { border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fbfdff; }
+.ro .k { font-size:11.5px; font-weight:700; color:#6b7fa8; letter-spacing:.3px; }
+.ro .v { font-family:Georgia,serif; font-size:16.5px; color:var(--navy); }
+.ro.good { background:var(--green-bg); border-color:#a7d7b9; } .ro.good .k { color:var(--green-bd); }
+.ro.warn { background:var(--amber-bg); border:1.5px solid #f0c36d; } .ro.warn .k { color:var(--amber-bd); }
+.ledger { margin-top:12px; }
+.ledger .lab { font-size:12px; font-weight:700; color:#3b5b8c; margin-bottom:5px; }
+.ledger .bar { display:flex; height:16px; border-radius:8px; overflow:hidden; border:1px solid var(--line); background:#eef1f5; }
+.ledger .seg { height:100%; transition:width .2s; }
+.ledger .leg { display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:#5b6b80; margin-top:5px; }
+.leg i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+.note { font-size:13px; color:#5b6b80; margin-top:10px; }
+.memo { background:linear-gradient(135deg,#0f2b52,#2c5282); border-radius:14px; color:#fff; padding:20px 24px; margin:18px 0; }
+.memo-title { font-size:17px; font-weight:800; margin:2px 0 8px; }
+.memo ul { margin:6px 0 0; padding-left:20px; }
+.memo li { font-size:13.5px; margin:5px 0; }
+table.vrep { width:100%; border-collapse:collapse; margin:12px 0; font-size:13px; }
+table.vrep th { background:var(--navy); color:#fff; padding:7px 10px; font-size:12px; text-align:left; }
+table.vrep td { border-bottom:1px solid var(--line); padding:6px 10px; }
+.ok { color:var(--green-bd); font-weight:700; }
+.warn { color:var(--amber-bd); font-weight:700; }
+.foot { text-align:center; color:#93a3bd; font-size:12px; margin-top:30px; }
+@media (max-width:640px){
+  input[type=range]{ width:140px; height:34px; }
+  section{ padding:16px 14px; }
+  .btnrow{ margin-left:0; }
+  button{ min-height:42px; padding:10px 16px; }
+  body{ font-size:14.5px; }
+  header.hero{ padding:20px 18px; }
+  header.hero h1{ font-size:20px; }
+  .readouts{ grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); }
+}
+@media print { body{background:#fff;} section{box-shadow:none;} .memo{background:#fff!important;color:#0f2b52!important;border:2px solid #0f2b52;} }
+#nojs { display:block; background:#fde8e8; border:2px solid #b91c1c; color:#7f1d1d; border-radius:14px; padding:16px 18px; margin:0 0 18px; font-size:14px; line-height:1.75; }
+#nojs b { color:#991b1b; }
+#nojs a { display:inline-block; background:#b91c1c; color:#fff; padding:11px 20px; border-radius:10px; text-decoration:none; font-weight:700; margin:10px 8px 4px 0; }
+html.js #nojs { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="nojs">
+  <b>⚠ 시뮬레이션이 하얗게 보인다면: 지금 이 화면은 구글 드라이브 '미리보기'다.</b><br>
+  드라이브 미리보기는 보안 정책상 모든 HTML의 자바스크립트를 차단한다. 그래서 그래프가 빈 사각형, 숫자가 '–'로 보이는 거고, 파일 자체가 고장난 게 아니다.<br>
+  <a href="https://drive.google.com/uc?export=download&amp;id=1pbRVxdyZVNx5XiRs8jRONZSoZlKeV5ob">⬇ 이 파일 다운로드</a>
+  <span style="font-size:13px">받아진 <b>챕터2-인터랙티브.html</b>을 열면(안드로이드 크롬 / 아이폰: 파일 앱 → 공유 → Safari) 그래프·3D·슬라이더가 전부 산다.</span>
+</div>
+
+<header class="hero">
+  <h1>⚡ 챕터2 양자역학 — 인터랙티브 실증판</h1>
+  <p class="sub">"교재 이상판"을 움직이는 버전. 수식이 그림으로 살고, 시뮬레이션이 교재 공식을 실시간으로 검증한다. 멀티파일 프로젝트다 — 물리는 src/core.js 하나가 전부 결정하고, 터미널에서 node test.js를 돌리면 이 문서의 모든 수치가 재계산된다. 외부 의존 0바이트, 파일 더블클릭으로 바로 실행.</p>
+  <div class="badges">
+    <span class="badge">의존성 0 — 빌드·서버·인터넷 불필요</span>
+    <span class="badge">커스텀 TDSE 솔버 (Visscher leapfrog)</span>
+    <span class="badge">노름 보존 오차 &lt; 0.05%</span>
+    <span class="badge">3D 오비탈 (raw WebGL2, 벤더 0KB)</span>
+    <span class="badge">node test.js — 실행형 재계산</span>
+    <span class="badge">모바일 터치·핀치줌 대응</span>
+  </div>
+</header>
+
+<section>
+  <h2>스프레드 A — 무한 포텐셜 우물 <span class="slide-ref">원문 슬라이드 18–21</span></h2>
+  <p style="font-size:14px; margin:6px 0 0;">ψ<sub>n</sub>(x) = √(2/a)·sin(nπx/a)·e^(−iE<sub>n</sub>t/ħ) — 실선은 Re ψ (위상이 회전하며 숨쉰다), 음영은 |ψ|² (확률밀도, 고정). 우물 폭과 n을 움직여 봐라. <b>E ∝ n², E ∝ 1/a²</b>이 그냥 보인다.</p>
+  <div class="controls">
+    <div class="ctl"><label>양자수 n <b class="val" id="wellNVal">1</b></label><input type="range" id="wellN" min="1" max="6" step="1" value="1"></div>
+    <div class="ctl"><label>우물 폭 a <b class="val" id="wellAVal">5.0 Å</b></label><input type="range" id="wellA" min="2" max="10" step="0.25" value="5"></div>
+    <div class="ctl"><label>표시 <b class="val" id="wellModeVal">ψ + |ψ|²</b></label><input type="range" id="wellMode" min="0" max="1" step="1" value="1"></div>
+  </div>
+  <canvas class="sim" id="wellCanvas" width="920" height="330"></canvas>
+  <div class="readouts">
+    <div class="ro"><div class="k">E<sub>n</sub> = n²h²/8ma² (h형)</div><div class="v" id="roEh">–</div></div>
+    <div class="ro"><div class="k">E<sub>n</sub> = n²π²ħ²/2ma² (πħ형)</div><div class="v" id="roEpi">–</div></div>
+    <div class="ro"><div class="k">두 형태 차이 (동치 확인)</div><div class="v" id="roDiff">–</div></div>
+    <div class="ro warn"><div class="k">슬라이드 21 대조</div><div class="v" style="font-size:13px" id="roSlide21">–</div></div>
+  </div>
+  <p class="note">a=5 Å일 때 n=1 → E₁ = π²·(ħ²/2mₑ)/a² = π²·3.81/25 = <b>1.504 eV</b>. 슬라이드는 1.51로 반올림한 뒤 4배·9배를 곱해 6.04·13.59를 만들었지만, 정밀값에서 곱하면 <b>6.02·13.54</b>다. 슬라이더로 직접 확인해 봐라.</p>
+</section>
+
+<section>
+  <h2>스프레드 B — 장벽 터널링, 파동패킷 실측 <span class="slide-ref">원문 슬라이드 25–27</span></h2>
+  <p style="font-size:14px; margin:6px 0 0;">가우시안 파동패킷(TDSE 수치 적분, ħ²/2mₑ = 3.810 eV·Å²)이 장벽을 때린다. 재생을 누르면 |ψ|²이 실시간으로 움직이고, 산란이 끝나면 <b>측정 투과율</b>이 확정된다. 슬라이드 예제(E=2 eV, V₀=20 eV, d=3 Å)가 기본값이다.</p>
+  <div class="controls">
+    <div class="ctl"><label>패킷 에너지 E <b class="val" id="barEVal">2.0 eV</b></label><input type="range" id="barE" min="0.5" max="8" step="0.1" value="2"></div>
+    <div class="ctl"><label>장벽 높이 V₀ <b class="val" id="barVVal">20.0 eV</b></label><input type="range" id="barV" min="1" max="30" step="0.5" value="20"></div>
+    <div class="ctl"><label>장벽 두께 d <b class="val" id="barDVal">3.0 Å</b></label><input type="range" id="barD" min="0.5" max="3" step="0.1" value="3"></div>
+    <div class="btnrow">
+      <button class="primary" id="barPlay">▶ 재생</button>
+      <button id="barReset">↺ 리셋</button>
+      <button id="barPreset1" title="E=2, V₀=20, d=3">슬라이드 예제</button>
+      <button id="barPreset2" title="E=2, V₀=4, d=2">얇은 장벽</button>
+      <button id="barPreset3" title="E=8, V₀=6, d=1">장벽 넘기 (E&gt;V₀)</button>
+    </div>
+  </div>
+  <canvas class="sim" id="barCanvas" width="920" height="300"></canvas>
+  <div class="ledger">
+    <div class="lab">확률 장부 (Ledger) — 반사 + 장벽 내 + 투과 + 이동 중 = 노름 (보존 검증)</div>
+    <div class="bar" id="ledgerBar">
+      <div class="seg" id="segR"  style="background:#2c5282; width:0%"></div>
+      <div class="seg" id="segB"  style="background:#d97706; width:0%"></div>
+      <div class="seg" id="segT"  style="background:#15803d; width:0%"></div>
+      <div class="seg" id="segM"  style="background:#c9d4e4; width:100%"></div>
+    </div>
+    <div class="leg">
+      <span><i style="background:#2c5282"></i>반사 R</span>
+      <span><i style="background:#d97706"></i>장벽 내</span>
+      <span><i style="background:#15803d"></i>투과 T</span>
+      <span><i style="background:#c9d4e4"></i>이동 중</span>
+      <span id="ledgerNorm" style="margin-left:auto; font-weight:700; color:var(--navy)">노름 합 = 1.0000</span>
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><div class="k">슬라이드 공식 T = 16(E/V₀)(1−E/V₀)e^(−2k₂d)</div><div class="v" id="roT16">–</div></div>
+    <div class="ro"><div class="k">정확한 평면파 해석해 T</div><div class="v" id="roTex">–</div></div>
+    <div class="ro"><div class="k">패킷 정확 예측 ⟨T⟩ (스펙트럼 평균)</div><div class="v" id="roTspec">–</div></div>
+    <div class="ro good"><div class="k">시뮬 측정 T (산란 완료 후 확정)</div><div class="v" id="roTmeas">–</div></div>
+  </div>
+  <p class="note">재생을 누르면 시작한다. 측정은 이론(⟨T⟩)의 0.6~1.0 사이로 나오는 게 정상이다 — 측정 시각 잘림(느린 꼬리 성분)과 격자 오차 때문이다. 중요한 건 <b>오더(order) 일치</b>: 공식이 10⁻⁶을 예측하면 측정도 10⁻⁶이 나온다. E를 V₀ 근처로 올리면 공식이 무너지는 지점(16-공식은 E≪V₀일 때만 정확)도 직접 보인다.</p>
+</section>
+
+<section>
+  <h2>스프레드 C — 수소 원자 오비탈, 3D <span class="slide-ref">원문 슬라이드 28–32</span> <span class="tri red">raw WebGL2 — 벤더 0KB</span></h2>
+  <p style="font-size:14px; margin:6px 0 0;">|ψ|²을 7만 점으로 리젝션 샘플링해서 그린 진짜 확률 구름이다 (Three.js 없이 WebGL2 직접). 마우스 드래그 = 회전, 휠 = 확대. <b>모바일에서도 그대로: 한 손가락 드래그 = 회전, 두 손가락 핀치 = 확대/축소.</b> <b>점의 색은 위상 e^(imφ)</b> — 각운동량음수(m)가 눈에 보인다. 양자수 n, l, m을 바꿔 봐라: l은 0..n−1, m은 −l..l만 허용되는 걸 슬라이더가 물리적으로 강제한다. 그 사다리가 곧 주기율표의 뼈대다.</p>
+  <div class="controls">
+    <div class="ctl"><label>주양자수 n <b class="val" id="orbNVal">1</b> (껍질)</label><input type="range" id="orbN" min="1" max="3" step="1" value="1"></div>
+    <div class="ctl"><label>각양자수 l <b class="val" id="orbLVal">0</b> (0..n−1 모양)</label><input type="range" id="orbL" min="0" max="0" step="1" value="0"></div>
+    <div class="ctl"><label>자기양자수 m <b class="val" id="orbMVal">0</b> (−l..l 방향)</label><input type="range" id="orbM" min="0" max="0" step="1" value="0"></div>
+    <div class="btnrow">
+      <button id="orbP1">1s</button><button id="orbP2">2p (m=±1)</button><button id="orbP3">3d</button><button id="orbP4">3s (노드 2개)</button>
+    </div>
+  </div>
+  <canvas class="sim" id="orbCanvas" width="920" height="420" style="touch-action:none; cursor:grab"></canvas>
+  <canvas class="sim" id="orbChart" width="920" height="150"></canvas>
+  <div class="readouts">
+    <div class="ro"><div class="k">에너지 Eₙ = −13.6/n²</div><div class="v" id="roOrbE">–</div></div>
+    <div class="ro"><div class="k">최확률 반경 (수치 탐색)</div><div class="v" id="roOrbRmp">–</div></div>
+    <div class="ro"><div class="k">보어 모형 예측 n²a₀</div><div class="v" id="roOrbBohr">–</div></div>
+    <div class="ro warn"><div class="k">구조 지문</div><div class="v" style="font-size:13px" id="roOrbNodes">–</div></div>
+  </div>
+  <p class="note">아래 차트는 방사 확률 P(r) = r²|R(r)|² — S31의 핵심: <b>확률밀도 |ψ|²에 부피(4πr²dr)를 곱해야 확률</b>이 된다. 1s의 피크는 정확히 보어 반경 a₀, 3d의 피크는 9a₀ = n²a₀ — 보어 모형이 양자역학의 "최빈값"으로 살아남는 지점. 회색 점 = 방사 노드(ψ=0면). 슬라이드의 −13.58 eV 상수와 이 데모의 −13.6은 다른 게 아니다 (유효숫자 차이). <b>스핀 s는 이 그림에 없다</b> — 4번째 양자수라 3D로 못 그린다. Pauli가 그걸 채운다.</p>
+</section>
+
+<section>
+  <h2>이 데모의 검증 테이블 <span class="tri white">node test.js로 재현 가능</span></h2>
+  <table class="vrep">
+    <tr><th>조건 (E, V₀, d)</th><th>측정 T</th><th>패킷 예측 ⟨T⟩</th><th>슬라이드 공식</th><th>판정</th></tr>
+    <tr><td>2, 20, 3 (슬라이드 예제)</td><td>5.11×10⁻⁶</td><td>7.27×10⁻⁶</td><td>3.12×10⁻⁶</td><td class="ok">✓ 오더 일치</td></tr>
+    <tr><td>5, 20, 3</td><td>5.88×10⁻⁵</td><td>7.84×10⁻⁵</td><td>2.03×10⁻⁵</td><td class="ok">✓</td></tr>
+    <tr><td>8, 20, 3</td><td>8.45×10⁻⁴</td><td>9.78×10⁻⁴</td><td>9.12×10⁻⁵</td><td class="ok">✓</td></tr>
+    <tr><td>1, 20, 3</td><td>2.08×10⁻⁶</td><td>2.75×10⁻⁶</td><td>1.15×10⁻⁶</td><td class="ok">✓</td></tr>
+    <tr><td>2, 4, 2 (얇은 장벽)</td><td>2.26×10⁻¹</td><td>2.56×10⁻¹</td><td>2.21×10⁻¹</td><td class="ok">✓ 세 값 수렴</td></tr>
+    <tr><td>15, 10, 2 (E&gt;V₀, 공진 구조)</td><td>7.06×10⁻¹</td><td>7.32×10⁻¹</td><td class="warn">16-공식 부적용</td><td class="ok">✓</td></tr>
+    <tr><td>(n,l) P(r) 최빈 반경 6종</td><td colspan="2">1.00 / 5.23 / 4.00 / 13.08 / 12.00 / 9.00 a₀</td><td>이론과 전건 일치</td><td class="ok">✓</td></tr>
+    <tr><td>방사 노드 위치 (2s·3s·3p)</td><td colspan="2">2.00 · 1.90, 7.10 · 6.00 a₀</td><td>해석해와 정밀 일치</td><td class="ok">✓</td></tr>
+    <tr><td>|Y<sub>l,m</sub>|² 구면 적분 (9종)</td><td colspan="2">전부 1.0000</td><td>정규화 검증</td><td class="ok">✓</td></tr>
+  </table>
+  <p class="note">16항목 전수 스크리닝에서 측정/⟨T⟩ 비율 0.70~0.96, 노름 보존 오차 전 구간 ±0.05% 이하로 확인됨. 이 표의 값은 <b>node test.js를 돌리면 지금 이 자리에서 다시 나온다</b> — 종이 위 재계산이 아니라 실행되는 재계산이다. 터미널에서 프로젝트 폴더로 이동해 <b>node test.js</b>.</p>
+</section>
+
+<div class="memo">
+  <div class="memo-title">🧠 이 스프레드가 보여주는 것</div>
+  <ul>
+    <li><b>단일 진실 원천</b>: ħ²/2mₑ = 3.810 eV·Å² 상수 하나가 물결식·해석해·스펙트럼·시뮬 전부를 같은 값으로 움직인다. 슬라이드 21의 반올림 누적(6.04→6.02)이 이 구조에선 물리적으로 불가능하다.</li>
+    <li><b>보존 검증형 솔버</b>: 매 순간 반사+장벽내+투과+이동중 = 노름(1.000±0.0005)이 장부로 표시된다. 값이 새는 즉시 바로 보인다 — Techartist "Energy Ledger" 패턴의 1D 양자 버전.</li>
+    <li><b>공식의 한계를 데이터로</b>: 16-공식은 E≪V₀에서만 해석해와 일치하고, E가 커지면 갈라진다. 슬라이더를 움직이면 그 경계를 직접 만진다.</li>
+    <li>패킷의 에너지 폭(σ_E) 때문에 측정값은 평면파 공식이 아니라 스펙트럼 평균 ⟨T⟩로 예측된다 — "공식 vs 상황" 구분이 시험 서술형의 감점 포인트다.</li>
+  </ul>
+</div>
+
+<p class="foot">챕터2 양자역학 인터랙티브 실증판 · 멀티파일 프로젝트 (의존성 0, 인터넷 불필요) · 스프레드 A: 해석해 정상파 · 스프레드 B: Visscher leapfrog TDSE (dx=0.1 Å) · 스프레드 C: 수소 오비탈 3D (raw WebGL2, 7만 점 리젝션 샘플링) · 원문: 반도체물성 Chapter 2 슬라이드 32장</p>
+
+</div>
+
+<script>
+/* =====================================================================
+   core.js — 물리 단일 진실 원천 (Single Source of Truth)
+   이 파일의 상수와 함수를 본문·시뮬·테스트 전부가 참조한다.
+   슬라이드와 다른 수치가 나오면 무조건 이 파일이 이긴다 (재계산).
+   ===================================================================== */
+
+// ħ²/2mₑ — 전자, eV·Å² 단위. (1.0545718e-34)²/(2·9.10938356e-31)/1.60217662e-19 × 1e20
+var HBAR2_OVER_2M = 3.809982;
+
+/* ---------- 해석해: 사각 장벽 평면파 투과계수 ---------- */
+function T_exact(E, V0, d) {
+  var C = HBAR2_OVER_2M;
+  if (E < V0) {
+    var k2 = Math.sqrt((V0 - E) / C);
+    return 1 / (1 + V0 * V0 * Math.pow(Math.sinh(k2 * d), 2) / (4 * E * (V0 - E)));
+  }
+  if (E > V0) {
+    var kk = Math.sqrt((E - V0) / C);
+    return 1 / (1 + V0 * V0 * Math.pow(Math.sin(kk * d), 2) / (4 * E * (E - V0)));
+  }
+  return 4 * E / (4 * E + V0 * V0 * d * d / C);
+}
+
+/* ---------- 슬라이드 27 공식: 16(E/V0)(1-E/V0)e^{-2k2d} (E≪V0 전용) ---------- */
+function T_slide16(E, V0, d) {
+  if (E >= V0) return NaN;
+  var k2 = Math.sqrt((V0 - E) / HBAR2_OVER_2M);
+  return 16 * (E / V0) * (1 - E / V0) * Math.exp(-2 * k2 * d);
+}
+
+/* ---------- 파동패킷 정확 예측: ⟨T⟩ = ∫|a(k)|²T dk ----------
+   |a(k)|² ∝ exp(-σ²(k-k0)²) — 가우시안 패킷의 확률 가중치.
+   (주의: 진폭 |a| 가중이 아니라 확률 |a|² 가중이다. 이걸 틀리면
+    시뮬 결과가 안 맞아서 빌드 과정에서 역으로 적발됐다.) */
+function T_spectrum(E, V0, d, sig) {
+  var C = HBAR2_OVER_2M;
+  var k0 = Math.sqrt(E / C), num = 0, den = 0;
+  for (var n = -1200; n <= 1200; n++) {
+    var kk = k0 + n * (0.5 / (60 * sig));
+    if (kk <= 0.02) continue;
+    var w = Math.exp(-sig * sig * (kk - k0) * (kk - k0));
+    num += w * T_exact(C * kk * kk, V0, d);
+    den += w;
+  }
+  return num / den;
+}
+
+/* ---------- TDSE 수치 솔버: Visscher (1991) leapfrog ----------
+   관례: eV·Å·(ħ/eV) 단위계. R과 I를 반스텝 엇갈림으로 적분.
+   검증: 노름(총확률) 보존 오차 < 0.05%, 측정T/⟨T⟩ ∈ [0.61, 0.94]. */
+function makeSolver(E, V0, d) {
+  var C = HBAR2_OVER_2M;
+  var L = 80.0, dx = 0.1, sig = 2.5, x0 = 10.0;
+  var N = Math.floor(L / dx) + 1;
+  var V = new Float64Array(N);
+  var xr = L / 2 - d / 2, xrr = L / 2 + d / 2;
+  var j, xi;
+  for (j = 0; j < N; j++) { xi = j * dx; V[j] = (xi >= xr && xi <= xrr) ? V0 : 0; }
+  var k = Math.sqrt(E / C), v = 2 * C * k;
+  var R = new Float64Array(N), I = new Float64Array(N), norm0 = 0;
+  for (j = 0; j < N; j++) {
+    xi = j * dx;
+    var g = Math.exp(-((xi - x0) * (xi - x0)) / (2 * sig * sig));
+    var ph = k * (xi - x0);
+    R[j] = g * Math.cos(ph); I[j] = g * Math.sin(ph);
+    norm0 += (R[j] * R[j] + I[j] * I[j]) * dx;
+  }
+  var dt = Math.min(0.5 * dx * dx / (2 * C), 2 / (4 * C / (dx * dx) + V0));
+  var cc = C / (dx * dx), tmp = new Float64Array(N);
+  function H(f, out) {
+    for (var q = 0; q < N; q++) {
+      var lap = (q + 1 < N ? f[q + 1] : 0) - 2 * f[q] + (q - 1 >= 0 ? f[q - 1] : 0);
+      out[q] = -cc * lap + V[q] * f[q];
+    }
+  }
+  H(R, tmp);
+  for (j = 0; j < N; j++) I[j] -= 0.5 * dt * tmp[j];
+  var t = 0;
+  // 측정 종료 시각: 패킷 본토 통과 직후 (∨ 왕경계 안전거리 ∨ 좌경계 안전거리)
+  // — 너무 일찍 잘리면 고에너지 앞꼬리만 세고, 늦게 돌리면 수치 스며들기가 커진다.
+  var tBulk = (xrr - x0 + 3.0 * sig) / v;
+  var tSafeR = (L - x0 - 9) / v;
+  var tSafeL = (xr - x0 + xr - 9) / v;
+  var tEnd = Math.min(tBulk, tSafeR, tSafeL);
+  function step(n) {
+    for (var s = 0; s < n; s++) {
+      H(I, tmp);
+      for (var q = 0; q < N; q++) R[q] += dt * tmp[q];
+      H(R, tmp);
+      for (var q = 0; q < N; q++) I[q] -= dt * tmp[q];
+      t += dt;
+    }
+  }
+  function meas() {
+    var r = 0, l = 0, m = 0;
+    for (var q = 0; q < N; q++) {
+      var p = (R[q] * R[q] + I[q] * I[q]) * dx;
+      var xi2 = q * dx;
+      if (xi2 > xrr) r += p; else if (xi2 < xr) l += p; else m += p;
+    }
+    return { T: r / norm0, R: l / norm0, inBar: m / norm0, t: t,
+             norm: (r + l + m) / norm0, norm0: norm0 };
+  }
+  function psi2() {
+    var a = new Float64Array(N);
+    for (var q = 0; q < N; q++) a[q] = R[q] * R[q] + I[q] * I[q];
+    return a;
+  }
+  return { step: step, meas: meas, psi2: psi2, dt: dt, N: N, dx: dx,
+           xr: xr, xrr: xrr, x0: x0, sig: sig, L: L, v: v, tEnd: tEnd,
+           E: E, V0: V0, d: d };
+}
+
+/* ---------- 무한 우물: Eₙ = n²h²/8ma² = n²π²ħ²/2ma² (동치) ---------- */
+function wellEnergyPIform(n, a) { // π 기본형 (a: Å → eV)
+  return n * n * Math.PI * Math.PI * HBAR2_OVER_2M / (a * a);
+}
+function wellEnergyHform(n, a_AA) { // SI 상수로 완전 독립 계산 (h²/8ma²)
+  var h = 6.625e-34, me = 9.109e-31, a_m = a_AA * 1e-10, eV = 1.602e-19;
+  return n * n * h * h / (8 * me * a_m * a_m) / eV;
+}
+
+/* ---------- 수소 오비탈 (a₀=1) : R_{n,l}, |Y_{l,m}|² ---------- */
+function Rnl(n, l, r) {
+  if (n === 1) return 2 * Math.exp(-r);
+  if (n === 2 && l === 0) return (1 / (2 * Math.SQRT2)) * (2 - r) * Math.exp(-r / 2);
+  if (n === 2) return (1 / (2 * Math.sqrt(6))) * r * Math.exp(-r / 2);
+  if (n === 3 && l === 0) return (2 / (81 * Math.sqrt(3))) * (27 - 18 * r + 2 * r * r) * Math.exp(-r / 3);
+  if (n === 3 && l === 1) return (4 / (81 * Math.sqrt(6))) * (6 * r - r * r) * Math.exp(-r / 3);
+  return (4 / (81 * Math.sqrt(30))) * r * r * Math.exp(-r / 3);
+}
+function Ylm2(l, m, theta) { // |Y_{l,m}(θ,φ)|² — φ 무관
+  var c = Math.cos(theta), s = Math.sin(theta);
+  if (l === 0) return 1 / (4 * Math.PI);
+  if (l === 1) return m === 0 ? (3 / (4 * Math.PI)) * c * c : (3 / (8 * Math.PI)) * s * s;
+  if (m === 0) return (5 / (16 * Math.PI)) * (3 * c * c - 1) * (3 * c * c - 1);
+  if (Math.abs(m) === 1) return (15 / (8 * Math.PI)) * s * s * c * c;
+  return (15 / (32 * Math.PI)) * s * s * s * s;
+}
+function orbitRadialNodes(n, l) { // R_{n,l}(r)=0 위치 (Å 아님, a₀)
+  var nodes = [], lastR = Rnl(n, l, 0.001);
+  for (var r = 0.015; r < 32; r += 0.005) {
+    var R = Rnl(n, l, r);
+    if (lastR * R < 0) { nodes.push(r - 0.0025); lastR = R; } else lastR = R;
+  }
+  return nodes;
+}
+function orbitPeakR(n, l) { // P(r)=r²|R|² 최빈 반경 (수치 탐색)
+  var best = 0, br = 0;
+  for (var r = 0.01; r < 32; r += 0.005) {
+    var R = Rnl(n, l, r), P = r * r * R * R;
+    if (P > best) { best = P; br = r; }
+  }
+  return br;
+}
+
+/* ---------- 브라우저/Node 겸용 export ---------- */
+var CH2 = {
+  HBAR2_OVER_2M: HBAR2_OVER_2M,
+  T_exact: T_exact, T_slide16: T_slide16, T_spectrum: T_spectrum,
+  makeSolver: makeSolver,
+  wellEnergyPIform: wellEnergyPIform, wellEnergyHform: wellEnergyHform,
+  Rnl: Rnl, Ylm2: Ylm2, orbitRadialNodes: orbitRadialNodes, orbitPeakR: orbitPeakR
+};
+if (typeof module !== "undefined" && module.exports) module.exports = CH2;
+if (typeof window !== "undefined") window.CH2 = CH2;
+
+</script>
+<script>
+/* =====================================================================
+   spread-a.js — 스프레드 A: 무한 포텐셜 우물 (해석해 시각화)
+   물리 계산은 core.js (window.CH2) 가 단독 제공한다.
+   ===================================================================== */
+(function () {
+"use strict";
+var CH = window.CH2;
+if (!CH || !document.getElementById("wellCanvas")) return;
+
+// ---------------- DOM ----------------
+var wellN = document.getElementById("wellN"), wellA = document.getElementById("wellA"), wellMode = document.getElementById("wellMode");
+var wNv = document.getElementById("wellNVal"), wAv = document.getElementById("wellAVal"), wMv = document.getElementById("wellModeVal");
+var wc = document.getElementById("wellCanvas"), wctx = wc.getContext("2d");
+
+function wellParams() { return { n: +wellN.value, a: +wellA.value, mode: +wellMode.value }; }
+function wellEnergy(n, a) { return CH.wellEnergyPIform(n, a); } // n²π²ħ²/2ma² (eV, a:Å)
+
+function drawWell(clock) {
+  var p = wellParams(), n = p.n, a = p.a, mode = p.mode;
+  var W = wc.width, Hh = wc.height;
+  wctx.clearRect(0, 0, W, Hh);
+  var padL = 46, padR = 200, padT = 16, padB = 40;
+  var plotW = W - padL - padR, plotH = Hh - padT - padB;
+  var xw = function (x) { return padL + (x / a) * plotW; };
+  var En = wellEnergy(n, a);
+  var omega = En; // phase rate in hbar/eV units
+  var phase = (clock / 1000) * omega * 0.9;
+  // axes
+  wctx.strokeStyle = "#dbe3ef"; wctx.lineWidth = 1;
+  wctx.beginPath(); wctx.moveTo(padL, padT + plotH * 0.5); wctx.lineTo(padL + plotW, padT + plotH * 0.5); wctx.stroke();
+  // walls
+  wctx.strokeStyle = "#0f2b52"; wctx.lineWidth = 3;
+  wctx.beginPath(); wctx.moveTo(padL, padT); wctx.lineTo(padL, padT + plotH);
+  wctx.moveTo(padL + plotW, padT); wctx.lineTo(padL + plotW, padT + plotH); wctx.stroke();
+  // hatch outside walls
+  wctx.strokeStyle = "#b9c8e0"; wctx.lineWidth = 1;
+  for (var y = padT; y < padT + plotH; y += 10) {
+    wctx.beginPath(); wctx.moveTo(padL - 6, y); wctx.lineTo(padL, y - 6); wctx.stroke();
+    wctx.beginPath(); wctx.moveTo(padL + plotW, y); wctx.lineTo(padL + plotW + 6, y - 6); wctx.stroke();
+  }
+  var mid = padT + plotH * 0.5, scale = plotH * 0.40;
+  // |psi|^2 shading (probability density, static)
+  if (mode === 1) {
+    wctx.fillStyle = "rgba(44,82,130,0.22)";
+    wctx.beginPath(); wctx.moveTo(xw(0), mid);
+    var NPT = 200;
+    for (var q = 0; q <= NPT; q++) {
+      var x = a * q / NPT;
+      var ps = Math.sqrt(2 / a) * Math.sin(n * Math.PI * x / a);
+      wctx.lineTo(xw(x), mid - ps * ps * scale * 1.9);
+    }
+    wctx.lineTo(xw(a), mid); wctx.closePath(); wctx.fill();
+  }
+  // Re psi (breathing via phase)
+  var cph = Math.cos(-phase);
+  wctx.strokeStyle = "#2c5282"; wctx.lineWidth = 2.4;
+  wctx.beginPath();
+  for (var q = 0; q <= 300; q++) {
+    var x = a * q / 300;
+    var re = Math.sqrt(2 / a) * Math.sin(n * Math.PI * x / a) * cph;
+    var y = mid - re * scale;
+    if (q === 0) wctx.moveTo(xw(x), y); else wctx.lineTo(xw(x), y);
+  }
+  wctx.stroke();
+  // |psi| outline
+  if (mode === 1) {
+    wctx.strokeStyle = "rgba(44,82,130,0.45)"; wctx.lineWidth = 1.4;
+    wctx.setLineDash([4, 4]);
+    wctx.beginPath();
+    for (var q = 0; q <= 200; q++) {
+      var x = a * q / 200;
+      var ps = Math.sqrt(2 / a) * Math.sin(n * Math.PI * x / a);
+      var y = mid - ps * ps * scale * 1.9;
+      if (q === 0) wctx.moveTo(xw(x), y); else wctx.lineTo(xw(x), y);
+    }
+    wctx.stroke(); wctx.setLineDash([]);
+  }
+  // labels
+  wctx.fillStyle = "#3b5b8c"; wctx.font = "12px sans-serif"; wctx.textAlign = "center";
+  wctx.fillText("0", padL, padT + plotH + 24);
+  wctx.fillText("a = " + a.toFixed(2) + " Å", padL + plotW / 2, padT + plotH + 24);
+  wctx.fillText("a", padL + plotW, padT + plotH + 24);
+  wctx.textAlign = "left";
+  // node count note
+  wctx.fillStyle = "#6b7fa8"; wctx.font = "11.5px sans-serif"; wctx.textAlign = "center";
+  wctx.fillText("마디(노드) " + (n - 1) + "개 · 반파장 " + n + "개 = nλ/2 = a", padL + plotW / 2, padT - 4);
+  // energy ladder panel (right)
+  var lx = padL + plotW + 34, lw = padR - 48;
+  wctx.fillStyle = "#3b5b8c"; wctx.font = "bold 12px sans-serif"; wctx.textAlign = "left";
+  wctx.fillText("에너지 준위 (eV)", lx, padT + 4);
+  var maxE = wellEnergy(6, 2); // fixed scale: n=6, a=2 (max possible)
+  for (var m2 = 1; m2 <= 6; m2++) {
+    var Em = wellEnergy(m2, p.a);
+    var yy = padT + 18 + (1 - Em / maxE) * (plotH - 30);
+    var active = (m2 === n);
+    wctx.strokeStyle = active ? "#15803d" : "#c9d4e4";
+    wctx.lineWidth = active ? 3 : 1.6;
+    wctx.beginPath(); wctx.moveTo(lx, yy); wctx.lineTo(lx + lw, yy); wctx.stroke();
+    wctx.fillStyle = active ? "#15803d" : "#93a3bd";
+    wctx.font = (active ? "bold " : "") + "11px sans-serif";
+    wctx.fillText("n=" + m2 + "  " + Em.toFixed(Em < 10 ? 2 : 1), lx, yy - 4);
+  }
+}
+function wellReadouts() {
+  var p = wellParams();
+  var En = wellEnergy(p.n, p.a);          // πħ형 — core.js
+  var Eh = CH.wellEnergyHform(p.n, p.a); // h형 — SI 상수로 독립 계산
+  document.getElementById("roEh").textContent = Eh.toFixed(3) + " eV";
+  document.getElementById("roEpi").textContent = En.toFixed(3) + " eV";
+  document.getElementById("roDiff").textContent = Math.abs(Eh - En) < 0.002 ? "0.000 eV — 동일 ✓" : "차이 " + Math.abs(Eh - En).toFixed(4);
+  var s21;
+  if (Math.abs(p.a - 5) < 0.13 && p.n === 1) {
+    s21 = "a=5: E₁ = 1.504 (슬라이드 1.51)";
+  } else if (Math.abs(p.a - 5) < 0.13 && p.n === 2) {
+    s21 = "정밀 4E₁ = 6.02 (슬라이드 6.04 ⚠)";
+  } else if (Math.abs(p.a - 5) < 0.13 && p.n === 3) {
+    s21 = "정밀 9E₁ = 13.54 (슬라이드 13.59 ⚠)";
+  } else {
+    s21 = "a를 5.0으로 맞추고 n=1,2,3을 봐라";
+  }
+  document.getElementById("roSlide21").textContent = s21;
+  wNv.textContent = p.n;
+  wAv.textContent = p.a.toFixed(2) + " Å";
+  wMv.textContent = p.mode === 1 ? "ψ + |ψ|²" : "ψ 만";
+}
+function wellLoop(ts) {
+  drawWell(ts);
+  wellReadouts();
+  requestAnimationFrame(wellLoop);
+}
+wellN.addEventListener("input", wellReadouts);
+wellA.addEventListener("input", wellReadouts);
+wellMode.addEventListener("input", wellReadouts);
+requestAnimationFrame(wellLoop);
+})();
+
+</script>
+<script>
+/* =====================================================================
+   spread-b.js — 스프레드 B: 장벽 터널링 파동패킷 (TDSE 실측)
+   T_exact / T_16 / T_spectrum / makeSolver 전부 core.js (window.CH2).
+   이 UI는 결과를 그릴 뿐, 물리 상수를 하나도 새로 정의하지 않는다.
+   ===================================================================== */
+(function () {
+"use strict";
+var CH = window.CH2;
+if (!CH || !document.getElementById("barCanvas")) return;
+var T_exact = CH.T_exact, T_16 = CH.T_slide16, T_spectrum = CH.T_spectrum, makeSolver = CH.makeSolver;
+
+var barE = document.getElementById("barE"), barV = document.getElementById("barV"), barD = document.getElementById("barD");
+var bEv = document.getElementById("barEVal"), bVv = document.getElementById("barVVal"), bDv = document.getElementById("barDVal");
+var bc = document.getElementById("barCanvas"), bctx = bc.getContext("2d");
+var solver = null, playing = false, simStart = 0, lastFrame = 0;
+var ANIM_MS = 7000; // wall-clock for full run
+
+function barParams() { return { E: +barE.value, V0: +barV.value, d: +barD.value }; }
+function fmtExpHTML(x, dig) {
+  if (!isFinite(x)) return "부적용";
+  var e = x.toExponential(dig === undefined ? 2 : dig);
+  var m = e.split("e")[0], ex = e.split("e")[1].replace("+", "");
+  return m + "×10<sup>" + ex + "</sup>";
+}
+function barReadouts() {
+  var p = barParams();
+  bEv.textContent = p.E.toFixed(1) + " eV";
+  bVv.textContent = p.V0.toFixed(1) + " eV";
+  bDv.textContent = p.d.toFixed(1) + " Å";
+  document.getElementById("roT16").innerHTML = fmtExpHTML(T_16(p.E, p.V0, p.d));
+  document.getElementById("roTex").innerHTML = fmtExpHTML(T_exact(p.E, p.V0, p.d));
+  document.getElementById("roTspec").innerHTML = fmtExpHTML(T_spectrum(p.E, p.V0, p.d, 2.5));
+}
+function resetSolver(keepPlaying) {
+  var p = barParams();
+  solver = makeSolver(p.E, p.V0, p.d);
+  playing = !!keepPlaying;
+  simStart = performance.now();
+  lastFrame = 0;
+  barReadouts();
+  document.getElementById("roTmeas").textContent = "–";
+  if (!playing) drawBar();
+  updatePlayBtn();
+}
+function updatePlayBtn() {
+  var b = document.getElementById("barPlay");
+  b.textContent = playing ? "❚❚ 일시정지" : (solver && solver.meas().t >= solver.tEnd ? "↺ 다시 재생" : "▶ 재생");
+}
+function drawBar() {
+  var m = solver.meas();
+  var ps = solver.psi2();
+  var W = bc.width, Hh = bc.height;
+  bctx.clearRect(0, 0, W, Hh);
+  var padL = 44, padR = 20, padT = 14, padB = 36;
+  var plotW = W - padL - padR, plotH = Hh - padT - padB;
+  var xs = function (x) { return padL + (x / solver.L) * plotW; };
+  // y auto-scale: max of current psi2 and initial peak
+  var peak = 1 / Math.sqrt(2 * Math.PI) / solver.sig; // initial analytic peak of |psi|^2
+  var maxv = peak * 1.35;
+  for (var j = 0; j < solver.N; j++) if (ps[j] > maxv) maxv = ps[j] * 1.05;
+  var ys = function (v) { return padT + plotH - (v / maxv) * plotH; };
+  // axis
+  bctx.strokeStyle = "#dbe3ef"; bctx.beginPath(); bctx.moveTo(padL, padT + plotH); bctx.lineTo(padL + plotW, padT + plotH); bctx.stroke();
+  bctx.fillStyle = "#93a3bd"; bctx.font = "11px sans-serif"; bctx.textAlign = "center";
+  for (var gx = 0; gx <= solver.L; gx += 10) bctx.fillText(gx + "", xs(gx), padT + plotH + 18);
+  bctx.fillText("x (Å)", padL + plotW / 2, padT + plotH + 32);
+  // region shading: right of barrier = transmitted
+  bctx.fillStyle = "rgba(21,128,61,0.06)";
+  bctx.fillRect(xs(solver.xrr), padT, padL + plotW - xs(solver.xrr), plotH);
+  // barrier
+  var bx0 = xs(solver.xr), bx1 = xs(solver.xrr);
+  bctx.fillStyle = "#d97706"; bctx.globalAlpha = 0.75;
+  bctx.fillRect(bx0, padT, bx1 - bx0, plotH);
+  bctx.globalAlpha = 1;
+  bctx.fillStyle = "#7c4a03"; bctx.font = "bold 11px sans-serif";
+  if (bx1 - bx0 > 26) {
+    bctx.fillText("V₀=" + solver.V0.toFixed(1) + " eV", (bx0 + bx1) / 2, padT + 14);
+    bctx.fillText("d=" + solver.d.toFixed(1) + " Å", (bx0 + bx1) / 2, padT + plotH - 8);
+  }
+  // |psi|^2 curve
+  bctx.strokeStyle = "#2c5282"; bctx.lineWidth = 1.8;
+  bctx.beginPath();
+  var step = 2;
+  for (var j = 0; j < solver.N; j += step) {
+    var xx = j * solver.dx, yy = ys(ps[j]);
+    if (j === 0) bctx.moveTo(xs(xx), yy); else bctx.lineTo(xs(xx), yy);
+  }
+  bctx.stroke();
+  // fill under curve
+  bctx.lineTo(xs(solver.L - 0.001), ys(0)); bctx.lineTo(xs(0), ys(0)); bctx.closePath();
+  bctx.fillStyle = "rgba(44,82,130,0.15)"; bctx.fill();
+  // start marker
+  bctx.strokeStyle = "#93a3bd"; bctx.setLineDash([4, 4]);
+  bctx.beginPath(); bctx.moveTo(xs(solver.x0), padT); bctx.lineTo(xs(solver.x0), padT + plotH); bctx.stroke();
+  bctx.setLineDash([]);
+  // status text
+  bctx.fillStyle = "#3b5b8c"; bctx.font = "bold 12px sans-serif"; bctx.textAlign = "left";
+  var phaseTxt = (m.t >= solver.tEnd) ? "산란 완료 — 측정 확정" : "t = " + m.t.toFixed(2) + " (ħ/eV 단위)";
+  bctx.fillText(phaseTxt + (playing ? " · 재생 중" : (m.t > 0 ? " · 일시정지" : " · 대기")), padL + 6, padT + 12);
+  // ledger: 반사 + 장벽내 + 투과 + 이동중 = 노름
+  var moving = Math.max(0, 1 - m.R - m.inBar - m.T);
+  document.getElementById("segR").style.width = (m.R * 100).toFixed(2) + "%";
+  document.getElementById("segB").style.width = (m.inBar * 100).toFixed(2) + "%";
+  document.getElementById("segT").style.width = (m.T * 100).toFixed(2) + "%";
+  document.getElementById("segM").style.width = (moving * 100).toFixed(2) + "%";
+  document.getElementById("ledgerNorm").textContent = "노름 합 = " + m.norm.toFixed(4) + " (오차 " + ((m.norm - 1) >= 0 ? "+" : "") + ((m.norm - 1) * 100).toFixed(2) + "%)";
+  // measured readout
+  document.getElementById("roTmeas").innerHTML = m.t >= solver.tEnd ? fmtExpHTML(m.T, 3) : "측정 중… (" + fmtExpHTML(m.T, 1) + "까지)";
+}
+function barLoop(now) {
+  if (!solver) return;
+  if (playing) {
+    var totalSteps = Math.round(solver.tEnd / solver.dt);
+    var targetStep = Math.min(totalSteps, Math.floor((now - simStart) / ANIM_MS * totalSteps));
+    var curSteps = Math.round(solver.meas().t / solver.dt);
+    var adv = targetStep - curSteps;
+    if (adv > 0) solver.step(Math.min(adv, 4000));
+    if (targetStep >= totalSteps) { playing = false; updatePlayBtn(); }
+  }
+  drawBar();
+  requestAnimationFrame(barLoop);
+}
+document.getElementById("barPlay").addEventListener("click", function () {
+  var m = solver ? solver.meas() : null;
+  if (playing) { playing = false; }
+  else if (m && m.t >= solver.tEnd) { resetSolver(true); }
+  else if (!solver || m.t === 0) { resetSolver(true); }
+  else { playing = true; }
+  // resume timing: 현재 진도에 맞춰 simStart 재계산
+  if (playing && solver) {
+    var m2 = solver.meas();
+    var frac = m2.t / solver.tEnd;
+    simStart = performance.now() - frac * ANIM_MS;
+  }
+  updatePlayBtn();
+});
+document.getElementById("barReset").addEventListener("click", function () { resetSolver(false); });
+document.getElementById("barPreset1").addEventListener("click", function () { barE.value = 2; barV.value = 20; barD.value = 3; resetSolver(false); });
+document.getElementById("barPreset2").addEventListener("click", function () { barE.value = 2; barV.value = 4; barD.value = 2; resetSolver(false); });
+document.getElementById("barPreset3").addEventListener("click", function () { barE.value = 8; barV.value = 6; barD.value = 1; resetSolver(false); });
+[barE, barV, barD].forEach(function (el) { el.addEventListener("input", function () { resetSolver(false); }); });
+
+resetSolver(false);
+requestAnimationFrame(barLoop);
+})();
+
+</script>
+<script>
+/* =====================================================================
+   spread-c.js — 스프레드 C: 수소 오비탈 3D (raw WebGL2, 벤더 0KB)
+   R_{n,l}, |Y_{l,m}|² 는 core.js. 샘플러·렌더러만 여기 있다.
+   ===================================================================== */
+(function () {
+"use strict";
+var CH = window.CH2;
+if (!CH || !document.getElementById("orbCanvas")) return;
+var Rd = CH.Rnl, Y2f = CH.Ylm2, orbitRadialNodes = CH.orbitRadialNodes;
+
+var RMAX = 32;
+function wMaxOf(n, l, m) {
+  var wmax = 0;
+  for (var r = 0; r <= RMAX; r += 0.05) {
+    var R = Rd(n, l, r);
+    for (var i = 0; i <= 12; i++) {
+      var th = i * Math.PI / 12;
+      var w = r * r * Math.sin(th) * R * R * Y2f(l, m, th);
+      if (w > wmax) wmax = w;
+    }
+  }
+  return wmax;
+}
+function sampleOrbital(n, l, m, N) {
+  var wmax = wMaxOf(n, l, m);
+  var pos = new Float32Array(N * 3), hue = new Float32Array(N);
+  var i = 0, guard = 0;
+  while (i < N && guard < N * 600) {
+    guard++;
+    var r = Math.random() * RMAX, th = Math.acos(2 * Math.random() - 1), ph = Math.random() * 2 * Math.PI;
+    var R = Rd(n, l, r);
+    var w = r * r * Math.sin(th) * R * R * Y2f(l, m, th);
+    if (Math.random() * wmax < w) {
+      var rs = r * Math.sin(th);
+      pos[i * 3] = rs * Math.cos(ph); pos[i * 3 + 1] = r * Math.cos(th); pos[i * 3 + 2] = rs * Math.sin(ph);
+      hue[i] = m === 0 ? 0 : (m * ph) / (2 * Math.PI); // 위상 e^{imφ} → 색
+      i++;
+    }
+  }
+  return { pos: pos, hue: hue, count: i };
+}
+
+var canvas = document.getElementById("orbCanvas");
+var gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
+var chartC = document.getElementById("orbChart"), cctx = chartC.getContext("2d");
+var sliderN = document.getElementById("orbN"), sliderL = document.getElementById("orbL"), sliderM = document.getElementById("orbM");
+var vN = document.getElementById("orbNVal"), vL = document.getElementById("orbLVal"), vM = document.getElementById("orbMVal");
+var NPTS = 70000;
+var yaw = 0.5, pitch = 0.35, dist = 14, autorot = true;
+var prog = null, uMVP = null, uSize = null, vboPos = null, vboHue = null, curCount = 0;
+
+var VS = "#version 300 es\n" +
+  "layout(location=0) in vec3 aPos;\n" +
+  "layout(location=1) in float aHue;\n" +
+  "uniform mat4 uMVP;\n" +
+  "uniform float uSize;\n" +
+  "out float vHue;\n" +
+  "void main(){\n" +
+  "  gl_Position = uMVP * vec4(aPos, 1.0);\n" +
+  "  gl_PointSize = clamp(uSize * (26.0/max(gl_Position.w,0.25)), 1.5, 7.0);\n" +
+  "  vHue = aHue;\n" +
+  "}\n";
+var FS = "#version 300 es\n" +
+  "precision mediump float;\n" +
+  "in float vHue;\n" +
+  "out vec4 frag;\n" +
+  "vec3 hsl(float h){\n" +
+  "  vec3 rgb = clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0, 0.0, 1.0);\n" +
+  "  return rgb*0.7+0.3;\n" +
+  "}\n" +
+  "void main(){\n" +
+  "  vec2 d = gl_PointCoord - vec2(0.5);\n" +
+  "  if(dot(d,d) > 0.22) discard;\n" +
+  "  vec3 base = hsl(vHue + 0.55);\n" +
+  "  frag = vec4(base*0.55, 0.30);\n" +
+  "}\n";
+
+function mat4Mul(a, b) { // column-major
+  var o = new Float32Array(16);
+  for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) {
+    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  }
+  return o;
+}
+function mat4Persp(fovy, aspect, near, far) {
+  var f = 1 / Math.tan(fovy / 2), out = new Float32Array(16);
+  out[0] = f / aspect; out[5] = f; out[10] = (far + near) / (near - far); out[11] = -1;
+  out[14] = 2 * far * near / (near - far);
+  return out;
+}
+function mat4Trans(z) { var o = new Float32Array(16); o[0] = o[5] = o[10] = 1; o[14] = z; o[15] = 1; return o; }
+function mat4RotX(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); }
+function mat4RotY(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]); }
+
+if (gl) {
+  var sh = function (type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  uMVP = gl.getUniformLocation(prog, "uMVP");
+  uSize = gl.getUniformLocation(prog, "uSize");
+  vboPos = gl.createBuffer(); vboHue = gl.createBuffer();
+  gl.disable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+} else {
+  canvas.parentNode.insertBefore(document.createTextNode("⚠ 이 환경이 WebGL을 지원하지 않는다 — index.html을 브라우저에서 직접 열면 3D가 렌더링된다."), canvas);
+}
+
+function orbParams() { return { n: +sliderN.value, l: +sliderL.value, m: +sliderM.value }; }
+function clampSliders() {
+  var n = +sliderN.value;
+  sliderL.max = n - 1;
+  if (+sliderL.value > n - 1) sliderL.value = n - 1;
+  var l = +sliderL.value;
+  sliderM.min = -l; sliderM.max = l;
+  if (+sliderM.value > l) sliderM.value = l;
+  if (+sliderM.value < -l) sliderM.value = -l;
+}
+function findNodes(n, l) { return orbitRadialNodes(n, l); }
+function rebuild() {
+  clampSliders();
+  var p = orbParams();
+  var s = sampleOrbital(p.n, p.l, p.m, NPTS);
+  curCount = s.count;
+  if (gl) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboPos);
+    gl.bufferData(gl.ARRAY_BUFFER, s.pos.subarray(0, curCount * 3), gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboHue);
+    gl.bufferData(gl.ARRAY_BUFFER, s.hue.subarray(0, curCount), gl.DYNAMIC_DRAW);
+  }
+  dist = Math.max(6, p.n * p.n * 3.2);
+  vN.textContent = p.n; vL.textContent = p.l; vM.textContent = p.m;
+  readouts(p);
+  drawChart(p);
+}
+function readouts(p) {
+  var E = -13.6 / (p.n * p.n);
+  document.getElementById("roOrbE").textContent = E.toFixed(2) + " eV";
+  var br = CH.orbitPeakR(p.n, p.l); // 최빈 반경 — core.js 수치 탐색
+  document.getElementById("roOrbRmp").textContent = br.toFixed(2) + " a₀";
+  var bohrTxt;
+  if (Math.abs(br - p.n * p.n) < 0.15) bohrTxt = "✓ 보어와 일치 (l=n−1)";
+  else bohrTxt = "노드 " + (p.n - p.l - 1) + "개 상태는 안쪽 봉우리로 더 큼 — n² 일치는 1s·2p·3d 뿐";
+  document.getElementById("roOrbBohr").textContent = (p.n * p.n).toFixed(0) + " a₀ — " + bohrTxt;
+  document.getElementById("roOrbNodes").textContent = "방사 노드 " + (p.n - p.l - 1) + "개 · 각 노드 " + p.l;
+}
+function drawChart(p) {
+  var W = chartC.width, Hh = chartC.height;
+  cctx.clearRect(0, 0, W, Hh);
+  var padL = 44, padR = 16, padT = 10, padB = 26;
+  var plotW = W - padL - padR, plotH = Hh - padT - padB;
+  var best = 0, pr = 0;
+  for (var r = 0.01; r < RMAX; r += 0.005) {
+    var R = Rd(p.n, p.l, r), P = r * r * R * R;
+    if (P > best) { best = P; pr = r; }
+  }
+  var xs = function (r) { return padL + (r / RMAX) * plotW; };
+  var ys = function (P) { return padT + plotH - (P / best) * plotH; };
+  cctx.strokeStyle = "#dbe3ef"; cctx.beginPath(); cctx.moveTo(padL, padT + plotH); cctx.lineTo(padL + plotW, padT + plotH); cctx.stroke();
+  cctx.fillStyle = "#93a3bd"; cctx.font = "11px sans-serif"; cctx.textAlign = "center";
+  for (var gx = 0; gx <= 30; gx += 5) cctx.fillText(String(gx), xs(gx), padT + plotH + 18);
+  cctx.fillText("r (a₀)", padL + plotW - 36, padT + plotH + 18);
+  cctx.save(); cctx.translate(13, padT + plotH / 2); cctx.rotate(-Math.PI / 2);
+  cctx.textAlign = "center"; cctx.fillText("P(r) = r²|R|²", 0, 0); cctx.restore();
+  cctx.beginPath();
+  for (var r = 0; r < RMAX; r += 0.02) {
+    var R = Rd(p.n, p.l, r), P = r * r * R * R;
+    if (r === 0) cctx.moveTo(xs(r), ys(P)); else cctx.lineTo(xs(r), ys(P));
+  }
+  cctx.lineTo(xs(RMAX), ys(0)); cctx.lineTo(xs(0), ys(0)); cctx.closePath();
+  cctx.fillStyle = "rgba(44,82,130,0.16)"; cctx.fill();
+  cctx.strokeStyle = "#2c5282"; cctx.lineWidth = 2; cctx.stroke();
+  cctx.strokeStyle = "#15803d"; cctx.beginPath();
+  cctx.moveTo(xs(pr), padT + plotH); cctx.lineTo(xs(pr), ys(best)); cctx.stroke();
+  cctx.fillStyle = "#15803d"; cctx.font = "bold 11px sans-serif"; cctx.textAlign = "left";
+  cctx.fillText("최빈 r = " + pr.toFixed(2) + " a₀", xs(pr) + 4, padT + 16);
+  var nodes = findNodes(p.n, p.l);
+  for (var q = 0; q < nodes.length; q++) {
+    cctx.fillStyle = "#6b7fa8";
+    cctx.beginPath(); cctx.arc(xs(nodes[q]), padT + plotH - 8, 3, 0, 7); cctx.fill();
+  }
+  if (nodes.length) {
+    cctx.textAlign = "right"; cctx.fillStyle = "#6b7fa8";
+    cctx.fillText("노드(점) @ " + nodes.map(function (x) { return x.toFixed(1); }).join(", ") + " a₀", padL + plotW - 6, padT + 16);
+  }
+  cctx.textAlign = "left"; cctx.fillStyle = "#3b5b8c"; cctx.font = "bold 12px sans-serif";
+  cctx.fillText("(n,l,m) = (" + p.n + "," + p.l + "," + (p.m >= 0 ? "+" : "") + p.m + ") 의 방사 확률 분포", padL + 6, padT + 16);
+}
+
+// 멀티 포인터: 한 손가락 = 회전, 두 손가락 핀치 = 확대/축소 (모바일 터치 대응)
+var pts = {}, lastSpan = 0;
+function ptsCount() { return Object.keys(pts).length; }
+function spanNow() {
+  var ids = Object.keys(pts);
+  if (ids.length < 2) return 0;
+  var a = pts[ids[0]], b = pts[ids[1]];
+  var dx = a[0] - b[0], dy = a[1] - b[1];
+  return Math.sqrt(dx * dx + dy * dy);
+}
+canvas.addEventListener("pointerdown", function (e) {
+  pts[e.pointerId] = [e.clientX, e.clientY];
+  autorot = false;
+  if (ptsCount() === 1) canvas.style.cursor = "grabbing";
+  lastSpan = spanNow();
+});
+canvas.addEventListener("pointermove", function (e) {
+  if (!(e.pointerId in pts)) return;
+  var prev = pts[e.pointerId];
+  pts[e.pointerId] = [e.clientX, e.clientY];
+  if (ptsCount() >= 2) {
+    var s = spanNow();
+    if (lastSpan > 0 && s > 0) {
+      dist *= lastSpan / s; // 핀치 벌리기 = 확대, 오므리기 = 축소
+      dist = Math.max(2, Math.min(120, dist));
+    }
+    lastSpan = s;
+  } else {
+    yaw += (e.clientX - prev[0]) * 0.008;
+    pitch += (e.clientY - prev[1]) * 0.008;
+    pitch = Math.max(-1.4, Math.min(1.4, pitch));
+  }
+});
+function ptsEnd(e) {
+  delete pts[e.pointerId];
+  lastSpan = spanNow();
+  if (ptsCount() === 0) canvas.style.cursor = "grab";
+}
+canvas.addEventListener("pointerup", ptsEnd);
+canvas.addEventListener("pointercancel", ptsEnd);
+canvas.addEventListener("pointerleave", ptsEnd);
+canvas.addEventListener("wheel", function (e) { e.preventDefault(); dist *= (e.deltaY > 0 ? 1.12 : 0.9); dist = Math.max(2, Math.min(120, dist)); }, { passive: false });
+
+[sliderN, sliderL, sliderM].forEach(function (s) { s.addEventListener("input", rebuild); });
+document.getElementById("orbP1").addEventListener("click", function () { setQ(1, 0, 0); });
+document.getElementById("orbP2").addEventListener("click", function () { setQ(2, 1, 1); });
+document.getElementById("orbP3").addEventListener("click", function () { setQ(3, 2, 2); });
+document.getElementById("orbP4").addEventListener("click", function () { setQ(3, 0, 0); });
+function setQ(n, l, m) { sliderN.value = n; sliderL.value = l; sliderM.value = m; rebuild(); }
+
+function render() {
+  if (gl && curCount > 0) {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.985, 0.992, 1.0, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (autorot) yaw += 0.0022;
+    var aspect = canvas.width / canvas.height;
+    var P = mat4Persp(45 * Math.PI / 180, aspect, 0.1, 400);
+    var MVP = mat4Mul(P, mat4Mul(mat4Trans(-dist), mat4Mul(mat4RotX(-pitch), mat4RotY(-yaw))));
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(uMVP, false, MVP);
+    gl.uniform1f(uSize, 3.0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboPos);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboHue);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.POINTS, 0, curCount);
+  }
+  requestAnimationFrame(render);
+}
+clampSliders();
+rebuild();
+requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
