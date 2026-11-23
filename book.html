@@ -1123,3 +1123,467 @@ function draw() {
   // E = 1239.84/λnm 곡선 (가시광 영역 배경)
   var grad = dctx.createLinearGradient(mid, 0, mid + halfW, 0);
   grad.addColorStop(0, "rgba(124,58,237,0.12)"); grad.addColorStop(0.4, "rgba(44,82,130,0.08)");
+  grad.addColorStop(1, "rgba(217,119,6,0.14)");
+  dctx.fillStyle = grad; dctx.fillRect(mid, padT, halfW, plotH);
+  dctx.strokeStyle = "#b91c1c"; dctx.lineWidth = 2.2; dctx.beginPath();
+  for (var q2 = 0; q2 <= 160; q2++) {
+    var nn = 350 + (780 - 350) * q2 / 160;
+    var ev = CH.photon_eV(nn);
+    if (q2 === 0) dctx.moveTo(XR(nn), YR(ev)); else dctx.lineTo(XR(nn), YR(ev));
+  }
+  dctx.stroke();
+  var evL = CH.photon_eV(Ln);
+  dctx.strokeStyle = "#d97706"; dctx.lineWidth = 2;
+  dctx.beginPath(); dctx.moveTo(XR(Ln), padT); dctx.lineTo(XR(Ln), padT + plotH); dctx.stroke();
+  dctx.fillStyle = "#b45309"; dctx.beginPath(); dctx.arc(XR(Ln), YR(evL), 4.5, 0, 7); dctx.fill();
+  dctx.fillText("E = " + evL.toFixed(2) + " eV", XR(Ln) - 8, YR(evL) - 10);
+  dctx.fillText("E = 1239.84/λ(nm)", mid + 8, padT + 14);
+  // 구분선
+  dctx.strokeStyle = "#dbe3ef"; dctx.setLineDash([4, 4]);
+  dctx.beginPath(); dctx.moveTo(W / 2, padT - 6); dctx.lineTo(W / 2, padT + plotH); dctx.stroke();
+  dctx.setLineDash([]);
+  // readouts
+  vEv.textContent = E.toFixed(1) + " eV";
+  vLv.textContent = Ln + " nm";
+  document.getElementById("roLam").textContent = lamE.toFixed(2) + " Å";
+  document.getElementById("roMomentum").textContent = (2 * Math.PI / lamE).toFixed(3) + " Å⁻¹"; // k = 2π/λ
+  document.getElementById("roPhoton").textContent = evL.toFixed(3) + " eV";
+  var dk = CH.gaussxDk(2.5);
+  document.getElementById("roUncert").textContent = "Δx·Δk = " + dk.toFixed(4) + " ≥ 0.5 (가우시안 최소)";
+}
+dE.addEventListener("input", draw);
+dL.addEventListener("input", draw);
+draw();
+})();
+
+</script>
+<script>
+/* =====================================================================
+   spread-e.js — 스프레드 E: 양자수 사다리 (CH5)
+   n을 고르면 허용되는 (n,l) 전부의 P(r)를 겹쳐 그린다.
+   노드 점·최빈 반경 표까지 전부 core.js 계산.
+   ===================================================================== */
+(function () {
+"use strict";
+var CH = window.CH2;
+if (!CH || !document.getElementById("ladderCanvas")) return;
+var ln = document.getElementById("ladderN");
+var vN = document.getElementById("ladderNVal");
+var lc = document.getElementById("ladderCanvas"), lctx = lc.getContext("2d");
+var LCLR = ["#2c5282", "#15803d", "#b45309"]; // l=0,1,2
+var LNAME = ["s", "p", "d"];
+
+function draw() {
+  var n = +ln.value;
+  var W = lc.width, Hh = lc.height;
+  lctx.clearRect(0, 0, W, Hh);
+  var padL = 46, padR = 244, padT = 26, padB = 40;
+  var plotW = W - padL - padR, plotH = Hh - padT - padB;
+  var RMAX = 20;
+  var xs = function (r) { return padL + (r / RMAX) * plotW; };
+  // y 스케일: n에서 제일 큰 봉우리
+  var big = 0;
+  for (var l = 0; l < n; l++) {
+    for (var r = 0.01; r < RMAX; r += 0.005) {
+      var P = r * r * Math.pow(CH.Rnl(n, l, r), 2);
+      if (P > big) big = P;
+    }
+  }
+  var ys = function (P) { return padT + plotH - (P / big) * plotH * 0.96; };
+  // 축
+  lctx.strokeStyle = "#dbe3ef"; lctx.beginPath(); lctx.moveTo(padL, padT + plotH); lctx.lineTo(padL + plotW, padT + plotH); lctx.stroke();
+  lctx.fillStyle = "#93a3bd"; lctx.font = "11px sans-serif"; lctx.textAlign = "center";
+  for (var gx = 0; gx <= 20; gx += 4) lctx.fillText(gx + "", xs(gx), padT + plotH + 16);
+  lctx.fillText("r (a₀)", padL + plotW / 2, padT + plotH + 32);
+  // (n,l) 곡선들
+  var table = [];
+  for (var l = 0; l < n; l++) {
+    var clr = LCLR[l];
+    lctx.strokeStyle = clr; lctx.lineWidth = 2.2; lctx.beginPath();
+    var best = 0, pr = 0;
+    for (var r = 0; r < RMAX; r += 0.02) {
+      var R = CH.Rnl(n, l, r), P = r * r * R * R;
+      if (r === 0) lctx.moveTo(xs(r), ys(P)); else lctx.lineTo(xs(r), ys(P));
+      if (P > best) { best = P; pr = r; }
+    }
+    lctx.stroke();
+    // 노드 점
+    var nodes = CH.orbitRadialNodes(n, l);
+    lctx.fillStyle = "#6b7fa8";
+    for (var q = 0; q < nodes.length; q++) {
+      if (nodes[q] < RMAX) { lctx.beginPath(); lctx.arc(xs(nodes[q]), padT + plotH - 8, 3.4, 0, 7); lctx.fill(); }
+    }
+    // 라벨
+    lctx.fillStyle = clr; lctx.font = "bold 12px sans-serif"; lctx.textAlign = "left";
+    var yy = ys(best) - 6;
+    lctx.fillText(n + LNAME[l] + " (l=" + l + ")", xs(pr) + 8, yy);
+    table.push({ l: l, name: n + LNAME[l], nodes: nodes.length, peak: pr });
+  }
+  // 오른쪽 요약표 (캔버스에 직접)
+  var tx = padL + plotW + 18;
+  lctx.fillStyle = "#3b5b8c"; lctx.font = "bold 12px sans-serif"; lctx.textAlign = "left";
+  lctx.fillText("구조 지문 (core.js 계산)", tx, padT + 2);
+  lctx.font = "11.5px sans-serif";
+  for (var i = 0; i < table.length; i++) {
+    var t = table[i];
+    lctx.fillStyle = LCLR[t.l];
+    lctx.fillText("■ " + t.name, tx, padT + 24 + i * 46);
+    lctx.fillStyle = "#5b6b80";
+    lctx.fillText("방사 노드 " + t.nodes + "개 (n−l−1)", tx + 12, padT + 24 + i * 46 + 15);
+    lctx.fillText("최빈 r = " + t.peak.toFixed(2) + " a₀", tx + 12, padT + 24 + i * 46 + 30);
+  }
+  lctx.fillStyle = "#93a3bd"; lctx.font = "11px sans-serif";
+  lctx.fillText("m은 −l..l → n²조합 → ×2(스핀) = Pauli 사다리", padL + plotW / 2, padT - 10);
+  vN.textContent = n;
+  document.getElementById("roCombos").textContent = (n * n) + "개 (1+3+…+" + (2 * (n - 1) + 1) + ") × 2(스핀) = " + (2 * n * n);
+}
+ln.addEventListener("input", draw);
+draw();
+})();
+
+</script>
+<script>
+/* =====================================================================
+   quiz.js — 챕터별 확인 문제. 각 문항의 정답은 core.js 함수로 "계산"된다.
+   test.js가 전 문항의 정답 무결성을 검증한다 (문제 자체가 재계산 대상).
+   opts[i] 는 문자열, correct 는 인덱스, calc() 가 정답 문자열을 다시 만든다.
+   ===================================================================== */
+(function (global) {
+"use strict";
+var CH;
+if (typeof module !== "undefined" && module.exports && typeof require === "function") {
+  CH = require("./core.js");
+} else {
+  CH = global.CH2;
+}
+if (!CH) throw new Error("quiz.js: CH2 core 가 먼저 로드되어야 한다");
+
+function f2(x) { return x.toFixed(2); }
+
+var QUIZ = [
+  /* ---------- CH1 물질파 ---------- */
+  { id: "q1a", ch: 1,
+    stem: "운동에너지 2 eV 전자의 드브로이 파장은? (λ = h/√(2mE))",
+    opts: [f2(CH.deBroglie_A(1)) + " Å", f2(CH.deBroglie_A(2)) + " Å", f2(CH.deBroglie_A(4)) + " Å"],
+    correct: 1,
+    calc: function () { return f2(CH.deBroglie_A(2)) + " Å"; },
+    why: "λ ∝ 1/√E다. 1 eV에서 12.26 Å이니 4배 에너지(2 eV)에서 2배 줄어 8.67 Å. 옵션 12.26 Å은 1 eV, 6.13 Å은 4 eV의 값이다." },
+  { id: "q1b", ch: 1,
+    stem: "파장 620 nm(빨강) 광자 하나의 에너지는? (E = hc/λ)",
+    opts: [f2(CH.photon_eV(850)) + " eV", f2(CH.photon_eV(620)) + " eV", f2(CH.photon_eV(400)) + " eV"],
+    correct: 1,
+    calc: function () { return f2(CH.photon_eV(620)) + " eV"; },
+    why: "E(eV) = 1239.84/λ(nm). 620 nm → 2.00 eV. 850 nm(근적외)는 1.46 eV, 400 nm(보라)는 3.10 eV — 파장이 짧을수록 광자 한 알이 세다." },
+  { id: "q1c", ch: 1,
+    stem: "가우시안 파동패킷의 Δx·Δp 하한(ħ 단위)은?",
+    opts: ["0 (동시에 정밀)", "1/2 (ħ/2)", "1 (ħ)"],
+    correct: 1,
+    calc: function () { return "1/2 (ħ/2)"; },
+    why: "Δx·Δk 를 수치적분하면 정확히 0.5000이 나온다(test.js q 검증). ψ를 좁게 만들면(Δx↓) 스펙트럼이 넓어진다(Δk↑). 이 슬라이드의 불확정 원리 부등식은 Δx·Δp ≥ ħ/2다." },
+
+  /* ---------- CH2 무한 우물 ---------- */
+  { id: "q2a", ch: 2,
+    stem: "a = 5 Å, n = 2. E₂ 의 정밀값은?",
+    opts: [f2(CH.wellEnergyPIform(3, 5)) + " eV", "6.06 eV", f2(CH.wellEnergyPIform(2, 5)) + " eV"],
+    correct: 2,
+    calc: function () { return f2(CH.wellEnergyPIform(2, 5)) + " eV"; },
+    why: "E₁ = 1.504 eV, E₂ = 4E₁ = 6.02 eV. 6.06은 슬라이드가 E₁을 1.51로 반올림한 뒤 4를 곱한 '반올림 누적'이고, 13.54는 E₃(9E₁)다. 정밀값에서 곱하면 누적이 안 생긴다." },
+  { id: "q2b", ch: 2,
+    stem: "E₃/E₁ = ? (같은 우물)",
+    opts: ["3", "6", "9"],
+    correct: 2,
+    calc: function () { return "9"; },
+    why: "Eₙ ∝ n²이므로 비는 (3/1)² = 9. n² 스케일은 반도체 밴드갭 문제에서 계속 재등장하는 기본 리듬이다." },
+
+  /* ---------- CH3 터널링 ---------- */
+  { id: "q3a", ch: 3,
+    stem: "E=2 eV, V₀=20 eV, d=3 Å (슬라이드 예제). 시뮬레이터가 측정할 투과율의 큰 자릿수(order)는?",
+    opts: [ "10⁻²", "10⁻⁴", "10⁻⁶" ],
+    correct: 2,
+    calc: function () { var t = CH.T_spectrum(2, 20, 3, 2.5); return t < 1e-5 ? "10⁻⁶" : (t < 1e-3 ? "10⁻⁴" : "10⁻²"); },
+    why: "공식(3.1×10⁻⁶)과 시뮬 측정(5.1×10⁻⁶)이 같은 order다. 공식과 측정이 2배 차이가 나도 같은 10의 거듭제곱이면 물리적 예측으로 성립 — 반도체에서는 이 order로 공정을 설계한다." },
+  { id: "q3b", ch: 3,
+    stem: "슬라이드 16-공식 T = 16(E/V₀)(1−E/V₀)e^(−2k₂d) 가 유효한 조건은?",
+    opts: ["E > V₀", "E ≈ V₀", "E ≪ V₀"],
+    correct: 2,
+    calc: function () { return "E ≪ V₀"; },
+    why: "유도 과정에서 침투 깊이 관련 근사(쌍곡선함수 → 지수)를 취했기 때문. E를 V₀ 근처로 올리면 이 데모에서 공식이 해석해와 갈라지는 걸 직접 볼 수 있다." },
+  { id: "q3c", ch: 3,
+    stem: "파동패킷(σ_E > 0)의 측정 투과율을 가장 정확히 예측하는 값은?",
+    opts: ["16-공식 T", "해석해 평면파 T", "스펙트럼 평균 ⟨T⟩ = ∫|a(k)|²T dk"],
+    correct: 2,
+    calc: function () { return "스펙트럼 평균 ⟨T⟩ = ∫|a(k)|²T dk"; },
+    why: "패킷은 에너지가 '여러 개 섞인 무게중심'이다. 가중치는 확률 |a(k)|² (진폭 |a| 가 아니다 — 이 데모 빌드 중 진폭 가중으로 틀려서 시뮬 결과로 적발했었다). " },
+
+  /* ---------- CH4 수소 오비탈 ---------- */
+  { id: "q4a", ch: 4,
+    stem: "수소 3d 상태(극대 반경 기준)의 최빈 반경은?",
+    opts: [f2(CH.orbitPeakR(3, 0)) + " a₀", f2(CH.orbitPeakR(3, 2)) + " a₀", f2(CH.orbitPeakR(2, 1)) + " a₀"],
+    correct: 1,
+    calc: function () { return f2(CH.orbitPeakR(3, 2)) + " a₀"; },
+    why: "l = n−1(노드 0개) 상태는 보어 모형의 n²a₀를 그대로 재현한다: 3d → 9a₀. 13.08 a₀는 3s(노드 2개, 안쪽 봉우리), 4.00 a₀는 2p다." },
+  { id: "q4b", ch: 4,
+    stem: "수소 안정 상태 E₂ (n=2) 의 값은?",
+    opts: ["-13.6 eV", "-6.80 eV", "-3.40 eV"],
+    correct: 2,
+    calc: function () { return (-13.6 / 4).toFixed(2) + " eV"; },
+    why: "Eₙ = −13.6/n² eV. n=2 → −3.40 eV. n이 커질수록 0으로 접근 — 이웃 준위 간격은 좁아진다(수렴 계열)." },
+  { id: "q4c", ch: 4,
+    stem: "2p 상태의 방사 노드(ψ=0 반경) 개수는?",
+    opts: [String(CH.orbitRadialNodes(2, 0).length) + "개", String(CH.orbitRadialNodes(2, 1).length) + "개", "2개"],
+    correct: 1,
+    calc: function () { return String(CH.orbitRadialNodes(2, 1).length) + "개"; },
+    why: "방사 노드 수 = n − l − 1. 2p → 2−1−1 = 0개 (2s만 하나 @ r=2a₀). 노드 개수가 오비탈의 '구조 지문'이다." },
+
+  /* ---------- CH5 양자수 사다리 ---------- */
+  { id: "q5a", ch: 5,
+    stem: "n = 3에서 각양자수 l 의 허용 범위는?",
+    opts: ["0 ≤ l ≤ 3", "0 ≤ l ≤ n−1 (0,1,2)", "l = n (3)만"],
+    correct: 1,
+    calc: function () { return "0 ≤ l ≤ n−1 (0,1,2)"; },
+    why: "l은 0..n−1, m은 −l..l. n=3이면 (l,m) 조합은 1+3+5 = 9개 — n²개. 이 사다리에 스핀 s가 ×2를 곱하고 Pauli가 한 칸에 하나만 못 박아 주기율표가 나온다." },
+  { id: "q5b", ch: 5,
+    stem: "3s 상태의 방사 노드 개수는?",
+    opts: [String(CH.orbitRadialNodes(3, 0).length) + "개", "1개", "3개"],
+    correct: 0,
+    calc: function () { return String(CH.orbitRadialNodes(3, 0).length) + "개"; },
+    why: "3s → n−l−1 = 2개. 수치 탐색으로 r ≈ 1.90, 7.10 a₀에서 ψ가 부호를 바꾼다(실행해제 해석해 부합)." },
+
+  /* ---------- CH6 종합 ---------- */
+  { id: "q6a", ch: 6,
+    stem: "슬라이드 21이 E₂(a=5 Å)를 6.04 eV로 쓴 원인은?",
+    opts: ["측정 오차", "E₁=1.51로 반올림한 뒤 4를 곱한 누적", "단위 환산 오류"],
+    correct: 1,
+    calc: function () { return "E₁=1.51로 반올림한 뒤 4를 곱한 누적"; },
+    why: "정밀 E₁ = 1.504 eV → 4E₁ = 6.02, 9E₁ = 13.54. 반올림한 값(1.51)으로 곱하면 6.04·13.59로 퍼진다. 두 방식이 자릿수가 다른데 같은 유효숫자로 쓰면 감점이다." },
+  { id: "q6b", ch: 6,
+    stem: "수소 에너지 슬라이드의 −13.58 eV와 이 교재의 −13.6 eV는?",
+    opts: ["둘 다 틀림", "같은 상수의 유효숫자 차이 (13.6이 근사값)", "서로 다른 물리량"],
+    correct: 1,
+    calc: function () { return "같은 상수의 유효숫자 차이 (13.6이 근사값)"; },
+    why: "리드베리 에너지 = 13.6057 eV. 슬라이드는 13.58로 자르고 본 데모는 −13.6/n²로 쓴 것 — 물리적으로 동일하다. 숫자의 '프로베난스(어디서 왔나)'를 항상 확인하라." },
+  { id: "q6c", ch: 6,
+    stem: "이 교재의 모든 수치 표(터널링 표, 피크 표)를 지금 당장 재현하는 방법은?",
+    opts: ["교재를 다시 인쇄한다", "node test.js 를 실행한다", "슬라이드를 다시 읽는다"],
+    correct: 1,
+    calc: function () { return "node test.js 를 실행한다"; },
+    why: "22+항목 전수가 core.js 단일 진실 원천에서 다시 나온다. 종이 위 재계산이 아니라 실행되는 재계산 — 이게 '전공서적 이상'의 정의다." }
+];
+
+var CH2QUIZ = { QUIZ: QUIZ };
+if (typeof module !== "undefined" && module.exports) module.exports = CH2QUIZ;
+if (typeof global !== "undefined") global.CH2QUIZ = CH2QUIZ;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* =====================================================================
+   app.js — 교과서 셸: 6단원 탐색·학습 패널·확인문제·도장(stamp)·
+   나이트 모드·사운드·키보드 내비게이션.
+   물리·문제 데이터는 core.js / quiz.js. 여기는 껍데기만 담당한다.
+   ===================================================================== */
+(function () {
+"use strict";
+var CH = window.CH2;
+var QUIZ = window.CH2QUIZ && window.CH2QUIZ.QUIZ;
+if (!CH || !QUIZ || !document.getElementById("lessonPanel")) return;
+
+/* ---------------- 단원 데이터 ---------------- */
+var CHAPTERS = [
+  { id: "ch1", nav: "① 물질파", title: "물질파와 불확정성",
+    html: [
+      '<p><b>빛은 알갱이고 전자는 파동이다.</b> 광자 하나의 에너지는 E = hc/λ — 620 nm 빨강이면 2.00 eV, 400 nm 보라이면 3.10 eV다. 파장이 짧을수록 한 알이 세다.</p>',
+      '<p>드브로이는 같은 등식을 물질에 돌렸다: λ = h/√(2mE). 전자 1 eV → λ = 12.26 Å. 원자 크기(수 Å)와 비슷해진다 — 그래서 고체 안에서 전자는 <b>파동으로</b> 굴러야 하고, 밴드구조·터널링이 생긴다.</p>',
+      '<p>파동이면 위치와 운동량을 동시에 못 잡는다: <b>Δx·Δp ≥ ħ/2</b>. 가우시안 패킷에서 이 하한이 정확히 성립한다(Δx·Δk = 0.5000, test.js로 수치적분 검증). 단원 3의 파동패킷이 왜 에너지 폭 σ_E를 가지는지가 이 부등식이다.</p>',
+      '<p class="lens"><b>슬라이드 대조</b>: 슬라이드 13의 불확정 원리는 부등식이 지워진 형태로 인쇄돼 있었다 — 이 교재는 Δx·Δp ≥ ħ/2를 복구했고, 계수(1/2)를 수치로 증명한다.</p>'
+    ].join("") },
+  { id: "ch2", nav: "② 무한 우물", title: "무한 포텐셜 우물 — 에너지 양자화",
+    html: [
+      '<p>전자를 폭 a의 우물에 가두면 정상파가 우물 안에 정확히 n개의 반파장을 박아야 산다: <b>ψ_n = √(2/a)·sin(nπx/a)</b>. 그 결과 에너지가 사다리로 바뀐다 — <b>E_n = n²π²ħ²/2ma² = n²h²/8ma²</b>. 두 형태는 같은 식이다(h = 2πħ).</p>',
+      '<p>오른쪽 시뮬레이터에서 h형과 πħ형이 <b>독립 계산으로</b> 같은 값(1.504 eV)을 내는 걸 확인해라. 하나는 SI 상수(h, m_e)에서, 다른 하나는 ħ²/2mₑ = 3.809982 eV·Å²에서 온다.</p>',
+      '<p><b>슬라이드 21 사건</b>: 슬라이드는 E₁ = 1.51로 반올림한 뒤 4배·9배를 곱해 6.04·13.59를 썼다. 정밀값 1.504에서 곱하면 <b>6.02·13.54</b>. 반올림을 먼저 하고 곱하면 오차가 번식한다 — 유효숫자는 계산 마지막에 자른다. 슬라이더로 직접 잡아봐라.</p>',
+      '<p>E ∝ 1/a²도 눈으로 본다: 우물을 좁히면 준위가 위로 뛴다. <b>양자화가 경계조건의 산물</b>이라는 것 — 이게 "왜 n이 정수인가"의 답이다.</p>'
+    ].join("") },
+  { id: "ch3", nav: "③ 터널링", title: "장벽 터널링 — 고전적으로 불가능한 통과",
+    html: [
+      '<p>E &lt; V₀인 전자도 장벽을 뚫는다. 해석해: <b>T = [1 + V₀²sinh²(k₂d)/(4E(V₀−E))]⁻¹</b>. 슬라이드의 16(E/V₀)(1−E/V₀)e^(−2k₂d)는 이 식의 <b>E ≪ V₀ 근사</b>다.</p>',
+      '<p>오른쪽 패킷은 TDSE(Visscher leapfrog)를 직접 적분한다. 장부(Ledger)가 매 순간 <b>반사 + 장벽内 + 투과 + 이동中 = 노름</b>을 검사한다 — 값이 새면 즉시 보인다. 재생 후 기다리면 <b>측정 T</b>가 확정된다.</p>',
+      '<p>측정값은 평면파 공식과 다르게 나온다 — 패킷은 에너지 폭을 가지니 <b>스펙트럼 평균 ⟨T⟩ = ∫|a(k)|²T dk</b>가 정확한 예측이다(가중치는 확률 |a|², 진폭이 아니다; 이건 빌드 중 시뮬 결과로 적발한 실수다). "공식 vs 상황"을 구분하는 게 서술형 감점 포인트.</p>',
+      '<p>16-공식이 무너지는 경계(E → V₀, E &gt; V₀)도 슬라이더로 직접 만져라. 공진 투과가 나오는 구간에서 세 값(측정·⟨T⟩·16-공식)이 어떻게 갈라지는지가 이 단원의 핵심 관찰이다.</p>'
+    ].join("") },
+  { id: "ch4", nav: "④ 수소 3D", title: "수소 원자 — 확률 구름으로 보는 오비탈",
+    html: [
+      '<p>|ψ|²을 7만 점으로 샘플링해 그린 <b>진짜 확률 구름</b>이다 (Three.js 없이 WebGL2 직접, 벤더 0KB). 점 색은 위상 e^(imφ) — 각운동량 부호가 눈에 보인다. 3D 회전은 한 손가락 드래그, 확대는 핀치/휠.</p>',
+      '<p>에너지는 <b>E_n = −13.6/n² eV</b>. 슬라이드의 −13.58과의 차이는 유효숫자지 물리가 아니다(리드베리값 13.6057 eV).</p>',
+      '<p><b>확률밀도 ≠ 확률</b>: P(r) = r²|R(r)|² 에서 부피 4πr²dr를 곱해야 확률이 된다. 그래서 1s의 최빈 반경이 정확히 보어 반경 a₀가 되고, 3d는 9a₀ = n²a₀ — 보어 모형이 양자역학의 "최빈값"으로 살아남는 지점이다.</p>',
+      '<p>양자수 사다리(l = 0..n−1, m = −l..l)를 슬라이더가 물리적으로 강제한다. 그 격자에 스핀 s(½)가 곱해지고 Pauli 배타원리가 한 칸에 하나만 못 박는다 — 주기율표의 뼈대.</p>'
+    ].join("") },
+  { id: "ch5", nav: "⑤ 양자수 사다리", title: "양자수 사다리와 구조 지문",
+    html: [
+      '<p>오비탈의 "모양"은 숫자 세 개(l, m, 노드 수)로 지문찍힌다. <b>방사 노드 수 = n − l − 1</b>: 3s는 2개(r=1.90, 7.10 a₀), 3p는 1개(6.00), 3d는 0개.</p>',
+      '<p>오른쪽 그림이 n을 고르면 허용되는 모든 (n,l)의 P(r)를 겹쳐 그린다. 노드가 많은 상태(3s)는 안쪽 봉우리가 커서 최빈 반경이 13.08 a₀ — "n² 규칙"은 <b>노드 없는 상태(l = n−1)에서만</b> 정확하다. 일반화하지 마라.</p>',
+      '<p>(n,l,m) 조합 수는 n²개(1+3+5+…). 여기에 스핀 ×2 → 한 껍질 최대 2n²전자. 2·8·18 — 주기율표 족의 행 길이가 바로 요것이다.</p>'
+    ].join("") },
+  { id: "ch6", nav: "⑥ 종합", title: "종합 점검 — 시험에서 걸리는 지점",
+    html: [
+      '<p>이 교재가 원문(슬라이드)보다 추가로 세운 것: ① 21 슬라이드 반올림 누적 지적(6.04→6.02, 13.59→13.54) ② 24 슬라이드 ψ₂ = A₂e^(−k₂) 오탈자 복구(e^(−k₂x)) ③ 13 슬라이드 불확정 부등식 복구(Δx·Δp ≥ ħ/2) ④ 계단 퍼텐셜 R/T 결과식 복구.</p>',
+      '<p>그리고 방법론 하나 — 이 교재의 모든 표는 <b>node test.js</b> 한 줄로 재현된다. 검증 테이블 속 숫자가 종이가 아니라 실행 파일에서 나온다. "전공서적 이상"의 기준은 화려함이 아니라 이 재현성이다.</p>',
+      '<p>아래 확인문제 3개를 맞히면 이 단원 도장이 찍힌다. 전 단원 도장을 다 모으면 상단 진도바가 만선이 된다.</p>'
+    ].join("") }
+];
+var CHIDX = { ch1: 0, ch2: 1, ch3: 2, ch4: 3, ch5: 4, ch6: 5 };
+
+/* ---------------- 상태·저장 ---------------- */
+var LS_KEY = "ch2book_v1";
+var state = { ch: 0, answered: {}, night: false, sfx: true };
+try {
+  var saved = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+  if (saved.answered) state.answered = saved.answered;
+  if (typeof saved.night === "boolean") state.night = saved.night;
+  if (typeof saved.sfx === "boolean") state.sfx = saved.sfx;
+} catch (e) {}
+function persist() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ answered: state.answered, night: state.night, sfx: state.sfx }));
+  } catch (e) {}
+}
+
+/* ---------------- 사운드 (WebAudio 절차 생성, 자산 0바이트) ---------------- */
+var actx = null;
+function sfx(kind) {
+  if (!state.sfx) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    var t = actx.currentTime;
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    if (kind === "ok") { o.frequency.value = 880; o.type = "sine"; }
+    else if (kind === "no") { o.frequency.value = 180; o.type = "square"; }
+    else { o.frequency.value = 520; o.type = "sine"; }
+    g.gain.setValueAtTime(0.0, t);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.start(t); o.stop(t + 0.2);
+  } catch (e) {}
+}
+
+/* ---------------- 렌더 ---------------- */
+var navEl = document.getElementById("chapterNav");
+var panelEl = document.getElementById("lessonPanel");
+var progEl = document.getElementById("progFill");
+var progTxt = document.getElementById("progTxt");
+var TOTAL = QUIZ.length;
+
+function buildNav() {
+  navEl.innerHTML = "";
+  CHAPTERS.forEach(function (c, i) {
+    var b = document.createElement("button");
+    var nDone = QUIZ.filter(function (q) { return q.ch === i + 1 && state.answered[q.id]; }).length;
+    var nAll = QUIZ.filter(function (q) { return q.ch === i + 1; }).length;
+    var done = nAll > 0 && nDone === nAll;
+    b.className = "pill" + (i === state.ch ? " active" : "") + (done ? " stamped" : "");
+    b.innerHTML = c.nav + (done || (nDone > 0 && nDone < nAll) ? " <b>✓</b>" : "");
+    if (nDone > 0 && nDone < nAll) b.classList.add("partly");
+    b.addEventListener("click", function () { go(i); });
+    navEl.appendChild(b);
+  });
+  var answered = 0; for (var k in state.answered) if (state.answered[k]) answered++;
+  if (progEl) progEl.style.width = (answered / TOTAL * 100).toFixed(1) + "%";
+  if (progTxt) progTxt.textContent = answered + " / " + TOTAL;
+}
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function buildPanel() {
+  var c = CHAPTERS[state.ch];
+  var html = '<h2 class="ch-title">' + c.title + "</h2>" + c.html;
+  var qs = QUIZ.filter(function (q) { return q.ch === state.ch + 1; });
+  qs.forEach(function (q) {
+    var solved = !!state.answered[q.id];
+    html += '<div class="quizcard" id="qc_' + q.id + '">' +
+      '<div class="qhead"><span class="qnum">확인 ' + q.id.slice(1) + '</span>' +
+      (solved ? '<span class="qbadge done">정답 ✓</span>' : '<span class="qbadge">미완료</span>') + "</div>" +
+      '<p class="qstem">' + esc(q.stem) + "</p><div class=\"qopts\">";
+    q.opts.forEach(function (opt, i) {
+      var cls = "qopt";
+      if (solved && i === q.correct) cls += " right";
+      html += '<button class="' + cls + '" data-q="' + q.id + '" data-i="' + i + '">' + esc(opt) + "</button>";
+    });
+    html += "</div>";
+    if (solved) html += '<p class="qwhy">💡 ' + esc(q.why) + "</p>";
+    html += "</div>";
+  });
+  html += '<div class="navrow"><button class="pill" id="btnPrev">← 이전 단원</button><button class="pill primaryp" id="btnNext">다음 단원 →</button></div>';
+  panelEl.innerHTML = html;
+  Array.prototype.forEach.call(panelEl.querySelectorAll(".qopt"), function (btn) {
+    btn.addEventListener("click", function () { answer(btn.getAttribute("data-q"), +btn.getAttribute("data-i"), btn); });
+  });
+  var bp = document.getElementById("btnPrev"), bn = document.getElementById("btnNext");
+  if (bp) bp.addEventListener("click", function () { go((state.ch - 1 + CHAPTERS.length) % CHAPTERS.length); });
+  if (bn) bn.addEventListener("click", function () { go((state.ch + 1) % CHAPTERS.length); });
+}
+
+function answer(qid, idx, btn) {
+  var q = null;
+  QUIZ.forEach(function (x) { if (x.id === qid) q = x; });
+  if (!q || state.answered[qid]) return;
+  var card = document.getElementById("qc_" + qid);
+  if (idx === q.correct) {
+    state.answered[qid] = true; persist(); sfx("ok");
+    Array.prototype.forEach.call(card.querySelectorAll(".qopt"), function (b, i) {
+      if (i === q.correct) b.classList.add("right");
+      b.disabled = true;
+    });
+    card.querySelector(".qbadge").className = "qbadge done";
+    card.querySelector(".qbadge").textContent = "정답 ✓";
+    var why = document.createElement("p");
+    why.className = "qwhy";
+    why.innerHTML = "💡 " + esc(q.why);
+    card.appendChild(why);
+    card.classList.add("flash");
+    buildNav();
+  } else {
+    sfx("no");
+    btn.classList.add("wrong");
+    setTimeout(function () { btn.classList.remove("wrong"); }, 600);
+  }
+}
+
+function go(i) {
+  state.ch = (i + CHAPTERS.length) % CHAPTERS.length;
+  document.querySelectorAll(".stage-ch").forEach(function (el, k) {
+    el.style.display = (k === state.ch) ? "block" : "none";
+  });
+  buildNav();
+  buildPanel();
+  sfx("nav");
+  panelEl.scrollTop = 0;
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+}
+
+/* ---------------- 상단 버튼 ---------------- */
+var btnNight = document.getElementById("btnNight");
+var btnSFX = document.getElementById("btnSFX");
+function applyNight() {
+  document.body.classList.toggle("night", state.night);
+  if (btnNight) btnNight.textContent = state.night ? "☀ Day" : "☾ Night";
+}
+if (btnNight) btnNight.addEventListener("click", function () { state.night = !state.night; persist(); applyNight(); });
+if (btnSFX) {
+  btnSFX.addEventListener("click", function () { state.sfx = !state.sfx; persist(); btnSFX.textContent = state.sfx ? "♪ SFX" : "♪ 음소거"; });
+  btnSFX.textContent = state.sfx ? "♪ SFX" : "♪ 음소거";
+}
+document.addEventListener("keydown", function (e) {
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") go(state.ch + 1);
+  else if (e.key === "ArrowLeft") go(state.ch - 1);
+});
+
+applyNight();
+go(0);
+})();
+
+</script>
+</body>
+</html>
